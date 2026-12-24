@@ -5,9 +5,10 @@ throttling, the programs behind it), temperatures, fans, power, battery, and the
 by AI tools — through the `thermo` CLI of [Thermo](https://app.leeguoo.com/thermo). Part of the
 `*-use` family ([leeguooooo/plugins](https://github.com/leeguooooo/plugins)).
 
+## Install on macOS
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/leeguooooo/thermo-use/main/install.sh | sh
-thermo pulse --json
 ```
 
 With Homebrew: `brew install --cask leeguooooo/tap/thermo`, then run the installer above to link
@@ -17,6 +18,16 @@ The installer links the CLI that ships inside Thermo.app into `~/.local/bin` (as
 `thermo-use`). If Thermo is not installed it downloads the signed, notarized app from
 app.leeguoo.com and refuses anything not signed by the developer's team. The CLI updates with the
 app. macOS 13+, Apple Silicon and Intel.
+
+## Check the Mac
+
+```sh
+thermo pulse --json
+```
+
+If the Mac feels slow, capture a snapshot while the slowdown is happening. Compare memory pressure, swap and thermal readings with a second snapshot after the workload stops. Review any process names before sharing the output.
+
+## Other tools
 
 Also: undo cleanups (`thermo history`, `thermo clean restore`), a cleanup whitelist, keeping a
 closed laptop awake (`thermo awake`), app uninstall and leftovers, startup items, and Homebrew app
