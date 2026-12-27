@@ -1,0 +1,62 @@
+{
+  "server": "thermo",
+  "bin": "thermo",
+  "json_flag": "--json",
+  "tools": [
+    {
+      "name": "thermo_pulse",
+      "argv": [
+        "pulse"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "thermo_temps",
+      "argv": [
+        "temps"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "thermo_fans",
+      "argv": [
+        "fans"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "thermo_battery",
+      "argv": [
+        "battery"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "thermo_power",
+      "argv": [
+        "power"
+      ],
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    }
+  ]
+}
