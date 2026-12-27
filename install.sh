@@ -9,7 +9,7 @@
 set -eu
 
 TEAM="6ZPXG4KVVS"
-DMG_URL="${THERMO_DMG_URL:-https://app.leeguoo.com/thermo/download}"
+DMG_URL="${THERMO_DMG_URL:-}"
 BIN_DIR="${THERMO_USE_INSTALL_DIR:-$HOME/.local/bin}"
 
 [ "$(uname -s)" = Darwin ] || { echo "thermo-use needs macOS (it reads the Mac's SMC sensors)" >&2; exit 1; }
@@ -28,8 +28,26 @@ if [ -z "$app" ]; then
   tmp=$(mktemp -d)
   mnt="$tmp/mnt"
   trap 'hdiutil detach "$mnt" -quiet 2>/dev/null || true; rm -rf "$tmp"' EXIT
-  echo "downloading Thermo from $DMG_URL"
+  expected="${THERMO_DMG_SHA256:-}"
+  if [ -z "$DMG_URL" ]; then
+    # Resolve once so an update between requests cannot change the installer.
+    curl -fsSL --retry 2 -o "$tmp/appcast.xml" https://app.leeguoo.com/thermo/appcast.xml
+    version=$(sed -n 's|.*<sparkle:shortVersionString>\([0-9.]*\)</sparkle:shortVersionString>.*|\1|p' "$tmp/appcast.xml" | head -1)
+    printf '%s\n' "$version" | grep -Eq '^[0-9]+[.][0-9]+[.][0-9]+$' || { echo "invalid Thermo release version" >&2; exit 1; }
+    DMG_URL="https://app.leeguoo.com/thermo/Thermo-$version.dmg"
+    if [ -z "$expected" ]; then
+      curl -fsSL --retry 2 -o "$tmp/checksums" "https://github.com/leeguooooo/thermo/releases/download/v$version/Thermo-$version-SHA256SUMS.txt"
+      expected=$(awk -v name="Thermo-$version.dmg" '$2 == name {print $1}' "$tmp/checksums")
+    fi
+  fi
+  case "$expected" in
+    *[!A-Fa-f0-9]*) echo "invalid Thermo SHA-256" >&2; exit 1 ;;
+  esac
+  [ "${#expected}" -eq 64 ] || { echo "expected a SHA-256 digest (set THERMO_DMG_SHA256 for a custom URL)" >&2; exit 1; }
+  echo "downloading Thermo"
   curl -fsSL --retry 2 -o "$tmp/Thermo.dmg" "$DMG_URL"
+  actual=$(shasum -a 256 "$tmp/Thermo.dmg" | awk '{print $1}')
+  [ "$actual" = "$(printf '%s' "$expected" | tr 'A-F' 'a-f')" ] || { echo "Thermo DMG SHA-256 mismatch" >&2; exit 1; }
   mkdir -p "$mnt"
   hdiutil attach "$tmp/Thermo.dmg" -nobrowse -readonly -mountpoint "$mnt" -quiet
   src="$mnt/Thermo.app"
