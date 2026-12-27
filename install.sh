@@ -46,7 +46,8 @@ if [ -z "$app" ]; then
   [ "${#expected}" -eq 64 ] || { echo "expected a SHA-256 digest (set THERMO_DMG_SHA256 for a custom URL)" >&2; exit 1; }
   echo "downloading Thermo"
   curl -fsSL --retry 2 -o "$tmp/Thermo.dmg" "$DMG_URL"
-  actual=$(shasum -a 256 "$tmp/Thermo.dmg" | awk '{print $1}')
+  result=$(shasum -a 256 "$tmp/Thermo.dmg") || { echo "Thermo DMG SHA-256 verification failed" >&2; exit 1; }
+  actual=${result%% *}
   [ "$actual" = "$(printf '%s' "$expected" | tr 'A-F' 'a-f')" ] || { echo "Thermo DMG SHA-256 mismatch" >&2; exit 1; }
   mkdir -p "$mnt"
   hdiutil attach "$tmp/Thermo.dmg" -nobrowse -readonly -mountpoint "$mnt" -quiet

@@ -37,3 +37,13 @@ check digest HASH=""
 check digest THERMO_DMG_URL=custom
 check attach THERMO_DMG_URL=custom THERMO_DMG_SHA256="$good"
 check mismatch THERMO_DMG_URL=custom THERMO_DMG_SHA256="$bad"
+
+# Even a matching digest cannot authorize mounting after a verifier error.
+cat > "$dir/shasum" <<'SH'
+#!/bin/sh
+/usr/bin/shasum "$@" || exit 1
+exit 1
+SH
+chmod +x "$dir/shasum"
+check 'verification failed' HASH="$good"
+check 'verification failed' THERMO_DMG_URL=custom THERMO_DMG_SHA256="$good"
