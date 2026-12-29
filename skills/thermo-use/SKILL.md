@@ -47,6 +47,15 @@ Read only the reference relevant to the task. For an explicit CLI/package path s
 by the user, use that path consistently. Check its scoped help or capabilities before
 using optional/newer flags; a marketing version does not establish feature support.
 
+## Waiting for messages in Claude Code
+
+For a requested long-running wait, check `thermo nap --help` first. From inside the
+waiting Claude session, use `thermo nap keep-awake --for 8h` (adjust to the wait)
+or `thermo nap keep-awake` until the process ends. Verify `thermo nap status --json`
+and respect the user's per-session choice. When finished, release only a request
+you set with `thermo nap allow`. See [session sleep](references/performance.md#session-sleep)
+for wake-up and delivery checks. Older builds including 1.5.84 lack these commands.
+
 ## App settings
 
 ```bash

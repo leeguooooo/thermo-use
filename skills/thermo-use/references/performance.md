@@ -26,6 +26,22 @@ their parent (`orphaned`) — run `thermo pulse inspect NAME --json` instead of 
 update with the app) before trusting a total. Many
 idle copies of a tool, or copies running for days, are a hint to check, not proof of a leak.
 
+## Session sleep
+
+Check `thermo nap status --json` for `current`, `sessions` and `sleeping`. The current
+ID can be absent outside Claude. Match the full UUID. A user choice of `awake` or
+`allow` overrides the session request. Never change the user's choice to make a
+session sleep. Requests expire with the original Claude process or their deadline
+and survive restarting Thermo. Use `--for` with a positive integer and s, m, h or d.
+
+Before an authorized delivery to a known session, `thermo nap wake UUID --json`
+can resume a Thermo-paused process without switching Rex tabs. Check `woken` and
+`reason`. A running session does not need another wake. Keep undelivered messages
+if the target is missing or the result is uncertain. Confirm processing separately
+with the receiver. Do not resend solely because a socket accepted a write.
+Thermo checks the local message queue and leaves at least 30 minutes after a wake.
+It never reopens a closed conversation.
+
 ## Machine
 
 ```bash
